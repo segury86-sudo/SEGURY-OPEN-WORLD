@@ -1,9 +1,8 @@
 using System.IO;
 using UnityEditor;
-using UnityEditor.Build.Reporting;
 using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
-using SeguryOpenWorld.EditorTools;
 
 namespace SeguryOpenWorld.EditorTools
 {
@@ -18,14 +17,12 @@ namespace SeguryOpenWorld.EditorTools
                 MainSceneGenerator.GenerateScene();
 
                 string outputDirectory = "build/Android";
-
                 Directory.CreateDirectory(outputDirectory);
 
                 string outputPath =
                     outputDirectory + "/SEGURY-OPEN-WORLD.apk";
 
-                PlayerSettings.productName =
-                    "SEGURY OPEN WORLD";
+                PlayerSettings.productName = "SEGURY OPEN WORLD";
 
                 PlayerSettings.SetApplicationIdentifier(
                     NamedBuildTarget.Android,
@@ -37,13 +34,13 @@ namespace SeguryOpenWorld.EditorTools
                     "Assets/_Project/Scenes/MainScene.unity"
                 };
 
-                BuildPlayerOptions options =
-                    new BuildPlayerOptions();
-
-                options.scenes = scenes;
-                options.locationPathName = outputPath;
-                options.target = BuildTarget.Android;
-                options.options = BuildOptions.None;
+                BuildPlayerOptions options = new BuildPlayerOptions
+                {
+                    scenes = scenes,
+                    locationPathName = outputPath,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                };
 
                 Debug.Log("SEGURY: STARTING ANDROID BUILD");
 
@@ -61,10 +58,7 @@ namespace SeguryOpenWorld.EditorTools
                     return;
                 }
 
-                Debug.Log(
-                    "SEGURY APK CREATED: " + outputPath
-                );
-
+                Debug.Log("SEGURY APK CREATED: " + outputPath);
                 EditorApplication.Exit(0);
             }
             catch (System.Exception exception)

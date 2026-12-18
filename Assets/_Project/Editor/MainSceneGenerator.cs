@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
+using SeguryOpenWorld;
 
 namespace SeguryOpenWorld.EditorTools
 {
@@ -71,6 +72,13 @@ namespace SeguryOpenWorld.EditorTools
             Camera camera = cameraObject.AddComponent<Camera>();
             camera.fieldOfView = 65f;
 
+            cameraObject.transform.position =
+                new Vector3(0, 4, -7);
+
+            cameraObject.transform.LookAt(
+                player.transform.position + Vector3.up * 1.5f
+            );
+
             ThirdPersonCamera follow =
                 cameraObject.AddComponent<ThirdPersonCamera>();
 
@@ -96,6 +104,7 @@ namespace SeguryOpenWorld.EditorTools
                 new GameObject("SEGURY CORE");
 
             core.AddComponent<GameBootstrap>();
+            core.AddComponent<MobileHUD>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
 
