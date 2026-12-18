@@ -2,14 +2,27 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
-using SeguryOpenWorld;
 
 namespace SeguryOpenWorld.EditorTools
 {
     public static class MainSceneGenerator
     {
+        private const string ScenePath =
+            "Assets/_Project/Scenes/MainScene.unity";
+
         [MenuItem("SEGURY SYSTEMS/Generate Main Scene")]
         public static void Generate()
+        {
+            GenerateScene();
+
+            EditorUtility.DisplayDialog(
+                "SEGURY SYSTEMS",
+                "MainScene generada correctamente.",
+                "Aceptar"
+            );
+        }
+
+        public static void GenerateScene()
         {
             Scene scene = EditorSceneManager.NewScene(
                 NewSceneSetup.EmptyScene,
@@ -18,22 +31,22 @@ namespace SeguryOpenWorld.EditorTools
 
             scene.name = "MainScene";
 
-            // TERRENO
-            GameObject ground = GameObject.CreatePrimitive(
-                PrimitiveType.Plane
-            );
+            GameObject ground =
+                GameObject.CreatePrimitive(PrimitiveType.Plane);
 
             ground.name = "World_Ground";
-            ground.transform.localScale = new Vector3(20, 1, 20);
+            ground.transform.localScale =
+                new Vector3(20, 1, 20);
 
-            Material grass = new Material(Shader.Find("Standard"));
+            Material grass =
+                new Material(Shader.Find("Standard"));
+
             grass.color = new Color(0.20f, 0.38f, 0.18f);
+
             ground.GetComponent<Renderer>().sharedMaterial = grass;
 
-            // JUGADOR
-            GameObject player = GameObject.CreatePrimitive(
-                PrimitiveType.Capsule
-            );
+            GameObject player =
+                GameObject.CreatePrimitive(PrimitiveType.Capsule);
 
             player.name = "Player";
             player.transform.position = new Vector3(0, 1, 0);
@@ -50,11 +63,12 @@ namespace SeguryOpenWorld.EditorTools
 
             player.AddComponent<PlayerController>();
 
-            // CÁMARA
-            GameObject cameraObject = new GameObject("Main Camera");
+            GameObject cameraObject =
+                new GameObject("Main Camera");
+
+            cameraObject.tag = "MainCamera";
 
             Camera camera = cameraObject.AddComponent<Camera>();
-            cameraObject.tag = "MainCamera";
             camera.fieldOfView = 65f;
 
             ThirdPersonCamera follow =
@@ -63,44 +77,36 @@ namespace SeguryOpenWorld.EditorTools
             SerializedObject serializedCamera =
                 new SerializedObject(follow);
 
-            serializedCamera.FindProperty("target").objectReferenceValue =
-                player.transform;
+            serializedCamera.FindProperty("target")
+                .objectReferenceValue = player.transform;
 
             serializedCamera.ApplyModifiedProperties();
 
-            // ILUMINACIÓN
-            GameObject sun = new GameObject("Directional Light");
+            GameObject sun =
+                new GameObject("Directional Light");
 
             Light light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
             light.intensity = 1.2f;
 
-            sun.transform.rotation = Quaternion.Euler(50, -30, 0);
+            sun.transform.rotation =
+                Quaternion.Euler(50, -30, 0);
 
-            // SISTEMA CENTRAL
-            GameObject core = new GameObject("SEGURY CORE");
+            GameObject core =
+                new GameObject("SEGURY CORE");
+
             core.AddComponent<GameBootstrap>();
 
-            // GUARDAR ESCENA
-            const string scenePath =
-                "Assets/_Project/Scenes/MainScene.unity";
-
-            EditorSceneManager.SaveScene(scene, scenePath);
+            EditorSceneManager.SaveScene(scene, ScenePath);
 
             EditorBuildSettings.scenes =
                 new EditorBuildSettingsScene[]
                 {
-                    new EditorBuildSettingsScene(scenePath, true)
+                    new EditorBuildSettingsScene(ScenePath, true)
                 };
 
             Debug.Log(
                 "SEGURY OPEN WORLD: MAIN SCENE GENERATED"
-            );
-
-            EditorUtility.DisplayDialog(
-                "SEGURY SYSTEMS",
-                "MainScene generada correctamente.",
-                "Aceptar"
             );
         }
     }

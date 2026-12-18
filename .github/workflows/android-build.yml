@@ -27,6 +27,7 @@ jobs:
           androidExportType: androidPackage
           buildName: SEGURY-OPEN-WORLD
           buildsPath: build
+          buildMethod: SeguryOpenWorld.EditorTools.AndroidBuild.Build
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
