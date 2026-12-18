@@ -105,6 +105,7 @@ namespace SeguryOpenWorld.EditorTools
 
             core.AddComponent<GameBootstrap>();
             core.AddComponent<MobileHUD>();
+            core.AddComponent<StoreSecurityUI>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
 

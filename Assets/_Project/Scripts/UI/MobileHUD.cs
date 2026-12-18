@@ -11,6 +11,7 @@ namespace SeguryOpenWorld
         private ThirdPersonCamera cameraController;
 
         private Font font;
+        private Text moneyText;
 
         private void Start()
         {
@@ -33,7 +34,36 @@ namespace SeguryOpenWorld
             CreateEventSystem();
             CreateInterface();
 
+            RefreshMoneyDisplay();
+
+            if (GameEconomy.Instance != null)
+                GameEconomy.Instance.OnEconomyChanged += RefreshMoneyDisplay;
+
             Debug.Log("SEGURY MOBILE HUD ONLINE");
+        }
+
+        private void OnDestroy()
+        {
+            if (GameEconomy.Instance != null)
+                GameEconomy.Instance.OnEconomyChanged -= RefreshMoneyDisplay;
+        }
+
+        private void RefreshMoneyDisplay()
+        {
+            if (moneyText == null)
+                return;
+
+            GameEconomy economy = GameEconomy.Instance;
+
+            if (economy == null)
+            {
+                moneyText.text = "DINERO --";
+                return;
+            }
+
+            moneyText.text = economy.IsUnlimited
+                ? "DINERO  ∞"
+                : "DINERO  " + economy.Balance.ToString("N0");
         }
 
         private void Update()
@@ -59,6 +89,7 @@ namespace SeguryOpenWorld
 
             Canvas canvas = canvasObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
 
             CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -94,7 +125,7 @@ namespace SeguryOpenWorld
                 parent,
                 new Vector2(0, 1),
                 new Vector2(25, -25),
-                new Vector2(330, 105),
+                new Vector2(330, 145),
                 new Color(0.02f, 0.02f, 0.02f, 0.85f)
             );
 
@@ -117,12 +148,20 @@ namespace SeguryOpenWorld
                 19,
                 Color.white
             );
+
+            moneyText = CreateText(
+                "DINERO  ∞",
+                panel.transform,
+                new Vector2(0, 1),
+                new Vector2(12, -83),
+                new Vector2(300, 30),
+                21,
+                Color.green
+            );
         }
 
         private void CreateCameraTouchArea(Transform parent)
         {
-            cameraController = FindObjectOfType<ThirdPersonCamera>();
-
             if (cameraController == null)
             {
                 Debug.LogWarning("SEGURY HUD: CAMERA NOT FOUND");
@@ -133,11 +172,13 @@ namespace SeguryOpenWorld
             area.transform.SetParent(parent, false);
 
             RectTransform rect = area.AddComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0);
-            rect.anchorMax = new Vector2(1, 1);
+            // Zona central-derecha: deja libres los botones inferiores
+            // y el acceso superior a STORE SECURITY.
+            rect.anchorMin = new Vector2(0.52f, 0.25f);
+            rect.anchorMax = new Vector2(0.98f, 0.78f);
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            rect.pivot = new Vector2(1, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
 
             Image image = area.AddComponent<Image>();
             image.color = new Color(0, 0, 0, 0.001f);
@@ -233,7 +274,7 @@ namespace SeguryOpenWorld
             return obj;
         }
 
-        private void CreateText(
+        private Text CreateText(
             string content,
             Transform parent,
             Vector2 anchor,
@@ -260,6 +301,8 @@ namespace SeguryOpenWorld
             text.color = color;
             text.alignment = TextAnchor.MiddleLeft;
             text.raycastTarget = false;
+
+            return text;
         }
 
         private void Jump()

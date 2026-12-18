@@ -42,15 +42,17 @@ namespace SeguryOpenWorld
                 ? cameraTransform.forward
                 : transform.forward;
 
-            Vector3 right = cameraTransform != null
-                ? cameraTransform.right
-                : transform.right;
-
             forward.y = 0;
-            right.y = 0;
+
+            if (forward.sqrMagnitude < 0.001f)
+                forward = transform.forward;
 
             forward.Normalize();
-            right.Normalize();
+
+            Vector3 right = Vector3.Cross(
+                Vector3.up,
+                forward
+            ).normalized;
 
             Vector3 movement =
                 right * input.x + forward * input.y;

@@ -12,9 +12,9 @@ namespace SeguryOpenWorld.EditorTools
         {
             try
             {
-                Debug.Log("SEGURY: GENERATING MAIN SCENE");
+                Debug.Log("SEGURY: INITIALIZING PROJECT");
 
-                MainSceneGenerator.GenerateScene();
+                ProjectInitializer.Configure();
 
                 string outputDirectory = "build/Android";
                 Directory.CreateDirectory(outputDirectory);
